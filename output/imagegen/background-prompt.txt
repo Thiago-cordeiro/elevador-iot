@@ -1,4 +1,0 @@
-Tool: built-in image_gen
-Asset: assets/images/background.png
-
-Use case: photorealistic-natural. Asset type: portrait mobile app background, aspect ratio 9:16. Primary request: an understated dark brushed-metal elevator wall texture to sit behind a centered dark green elevator control panel. Front-facing flat wall, fine vertical brushed stainless-steel grain, subtle broad vertical panels and seams near the outer edges, softly reflected overhead light. Graphite and charcoal gray with a slight desaturated green cast, visibly textured mid-dark areas near the sides, darker uncluttered center. Material-only full-bleed background, refined realistic surface, no perspective distortion. No buttons, no display, no UI, no lettering, no numbers, no logos, no watermark. Fully opaque image, no transparent areas.

@@ -143,7 +143,6 @@ const styles = StyleSheet.create({
   statusLineShort: { height: 7 },
   controls: { paddingHorizontal: 8, paddingTop: 28, gap: 18 },
   controlsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 3 },
-  controlHint: { color: colors.muted, fontSize: 10 },
   floorRow: { flexDirection: 'row', alignItems: 'center', gap: 22 },
   floorCaption: { flex: 1, gap: 6 },
   floorLabel: { color: colors.text, fontSize: 18, fontWeight: '400', letterSpacing: -0.3 },
@@ -151,7 +150,4 @@ const styles = StyleSheet.create({
   activeHint: { color: colors.accent },
   floorIndicator: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(177, 199, 230, 0.2)' },
   floorIndicatorActive: { backgroundColor: colors.accent, boxShadow: '0 0 8px rgba(164, 188, 223, 0.4)' },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 30, paddingHorizontal: 8 },
-  footerLine: { height: 1, flex: 1, backgroundColor: 'rgba(177, 199, 230, 0.16)' },
-  footerText: { color: colors.muted, fontSize: 8, letterSpacing: 1.2, textAlign: 'center', flexShrink: 1 },
 });
