@@ -1,56 +1,82 @@
-# Welcome to your Expo app 👋
+# Elevador
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo Expo / React Native para um elevador acadêmico com IoT. Uma única tela, três botões redondos e um visor do andar atual. Funciona em Android, iOS e web.
 
-## Get started
+## Interface de vidro
 
-1. Install dependencies
+O visor e os botões compartilham o componente `GlassSurface` e os tokens em `src/constants/glass-theme.ts`. Em iOS compatível, usam Liquid Glass nativo com `expo-glass-effect`. Nas demais plataformas, usam `expo-blur`, transparência e reflexos. No Android, as superfícies compartilham uma captura do fundo e só ativam o desfoque nativo no Android 12 ou superior para preservar o desempenho. A opção Reduzir Transparência do iOS troca o vidro por superfícies sólidas.
 
-   ```bash
-   npm install
-   ```
+## Executar
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Use `npx expo start --web` para abrir no navegador.
 
-### Other setup steps
+## Simulação
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Sem URL de API configurada, o app inicia no primeiro andar da lista e simula a viagem, incluindo os andares intermediários. O botão de destino acende durante o movimento. Ao chegar, o andar atual fica aceso. Os botões ficam bloqueados durante a viagem; não há fila de chamadas.
 
-## Learn more
+## Alterar os andares
 
-To learn more about developing your project with Expo, look at the following resources:
+Edite `floors` em `src/config/elevator.ts`, sempre em ordem crescente:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```ts
+floors: [1, 2, 3, 4, 5] as readonly number[],
+```
 
-## Join the community
+A tela se adapta à lista e permite rolagem. Para incluir o térreo, use `[0, 1, 2]`. O tempo de simulação por andar está em `travelTimePerFloorMs`.
 
-Join our community of developers creating universal apps.
+## Conectar a API
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Copie `.env.example` para `.env` e preencha a URL base, sem `/status` ou `/move`:
+
+```dotenv
+EXPO_PUBLIC_ELEVATOR_API_URL=https://seu-servidor.example/api/elevador
+```
+
+Recarregue o app depois de alterar o `.env`. Vazio ativa a simulação; preenchido ativa a API real. Se a API cair, o app informa a falha e tenta reconectar automaticamente, sem substituir os dados reais por uma simulação. No modo real, o andar exibido vem apenas da resposta do servidor.
+
+Como o endpoint ainda não existe, este é o **contrato provisório** preparado:
+
+### Consultar estado
+
+`GET /status` → `200 OK` com JSON:
+
+```json
+{ "currentFloor": 1, "targetFloor": null }
+```
+
+Durante uma viagem para o terceiro andar:
+
+```json
+{ "currentFloor": 2, "targetFloor": 3 }
+```
+
+`currentFloor` deve ser um número da lista configurada. `targetFloor` deve ser um número da lista ou `null` quando parado. O app consulta o estado a cada 750 ms após concluir a consulta anterior.
+
+### Solicitar destino
+
+`POST /move`, com `Content-Type: application/json`:
+
+```json
+{ "floor": 3 }
+```
+
+Retorne uma resposta de sucesso `2xx` (por exemplo, `204 No Content`) e atualize o estado consultado por `/status`. O corpo da resposta do comando é ignorado. O app não repete o POST automaticamente se a resposta falhar.
+
+Os caminhos ficam em `src/config/elevator.ts`. Para outro formato de requisição ou resposta, adapte apenas `src/services/elevator.ts`.
+
+No celular físico, use um endereço acessível pela rede do aparelho; `localhost` aponta para o próprio celular. Para testar no navegador com API em outro domínio, o servidor precisa permitir CORS. Prefira HTTPS, compatível com as restrições de rede padrão de Android e iOS.
+
+## Verificações
+
+```sh
+npx expo lint
+npx tsc --noEmit
+node --test tests/elevator-simulator.test.mjs
+```
+
+Os testes do simulador usam o suporte nativo a TypeScript do Node 24, sem dependências adicionais.
